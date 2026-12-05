@@ -108,3 +108,26 @@ def signup_for_activity(activity_name: str, email: str):
     # Add student
     activity["participants"].append(email)
     return {"message": f"Signed up {email} for {activity_name}"}
+
+
+@app.delete("/activities/{activity_name}/unregister")
+def unregister_from_activity(activity_name: str, email: str):
+    """Unregister a student from an activity"""
+    if activity_name not in activities:
+        raise HTTPException(status_code=404, detail="Activity not found")
+
+    activity = activities[activity_name]
+
+    if email.lower() not in (participant.lower() for participant in activity["participants"]):
+        raise HTTPException(
+            status_code=400,
+            detail="Student is not signed up for this activity"
+        )
+
+    participant = next(
+        participant
+        for participant in activity["participants"]
+        if participant.lower() == email.lower()
+    )
+    activity["participants"].remove(participant)
+    return {"message": f"Unregistered {participant} from {activity_name}"}
